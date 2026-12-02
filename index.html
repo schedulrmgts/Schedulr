@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schedulr</title>
+  <meta name="description" content="Forecast next week's retail customer traffic and turn it into a staff schedule.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/home" aria-label="Schedulr home">
+      <span class="logo" aria-hidden="true">S</span>
+      <span class="brand-text"><strong>Schedulr</strong><small>Staff to the forecast</small></span>
+    </a>
+    <nav class="nav" aria-label="Pages">
+      <a href="#/home" data-route="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+      <a href="#/record" data-route="record">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Record</span></a>
+      <a href="#/history" data-route="history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>History</span></a>
+      <a href="#/accuracy" data-route="accuracy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>Accuracy</span></a>
+      <a href="#/methods" data-route="methods">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>Methods</span></a>
+      <a href="#/settings" data-route="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings</span></a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ============ HOME ============ -->
+    <section class="page" id="page-home" data-page="home" aria-labelledby="h-home">
+      <div id="home-empty" class="welcome" hidden>
+        <h1 id="h-home">Welcome to Schedulr</h1>
+        <p class="lead">Schedulr tells you how many staff hours to schedule next week, based on how busy your store has been.</p>
+        <ol class="how-steps">
+          <li><span class="step-num">1</span><div><strong>Record each week's customers</strong><p>Enter one number per week: the total customers who came in.</p></div></li>
+          <li><span class="step-num">2</span><div><strong>Schedulr forecasts next week</strong><p>It uses the forecasting methods from MGTS352 to predict next week's traffic.</p></div></li>
+          <li><span class="step-num">3</span><div><strong>Get your staffing plan</strong><p>It turns the forecast into staff hours, shifts and labour cost, and tells you afterwards whether you were over- or understaffed.</p></div></li>
+        </ol>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-example-home">Try it with example data</button>
+          <a class="btn btn-lg" href="#/record">Record my first week</a>
+        </div>
+      </div>
+
+      <div id="home-main">
+        <h1 class="page-title" id="h-home-main">Next week's staffing plan</h1>
+        <p class="page-sub" id="home-next-week">—</p>
+
+        <article class="hero" aria-label="Staffing plan for next week">
+          <div class="hero-stats">
+            <div class="hero-stat"><span class="hs-label">Staff hours</span><span class="hs-value" id="plan-hours">—</span></div>
+            <div class="hero-stat"><span class="hs-label" id="plan-shifts-label">8-hour shifts</span><span class="hs-value" id="plan-shifts">—</span></div>
+            <div class="hero-stat"><span class="hs-label">Labour cost</span><span class="hs-value" id="plan-cost">—</span></div>
+          </div>
+          <p class="hero-foot" id="home-forecast-line">—</p>
+        </article>
+
+        <div class="home-grid">
+          <article class="tile" id="last-week-tile">
+            <h2>How did last week go?</h2>
+            <div id="gap-message" class="gap-message" hidden></div>
+            <p class="muted" id="gap-empty">Record at least one more week to compare what you scheduled with what you needed.</p>
+          </article>
+
+          <article class="tile" id="health-tile">
+            <h2>Is the forecast on track?</h2>
+            <div id="health" class="health"></div>
+            <a class="tile-link" href="#/accuracy">See accuracy details →</a>
+          </article>
+        </div>
+
+        <div class="cta-strip">
+          <div>
+            <strong>Week finished?</strong>
+            <span class="muted">Add last week's customer count to update next week's plan.</span>
+          </div>
+          <a class="btn btn-primary" href="#/record">Record last week</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RECORD ============ -->
+    <section class="page" id="page-record" data-page="record" aria-labelledby="h-record" hidden>
+      <h1 class="page-title" id="h-record">Record a week</h1>
+      <p class="page-sub">Enter the total number of customers for one week. Do this once the week is over.</p>
+
+      <div class="record-layout">
+        <form id="entry-form" class="panel form-panel" novalidate>
+          <h2 id="entry-title" class="sr-only">Record a week</h2>
+          <div class="edit-flag" id="edit-flag" hidden></div>
+
+          <label class="field">
+            <span class="f-label">Week starting <em>required</em></span>
+            <span class="f-help">The Monday the week began.</span>
+            <input type="date" id="in-date" required>
+            <small class="err" id="err-date"></small>
+          </label>
+
+          <label class="field">
+            <span class="f-label">Total customers that week <em>required</em></span>
+            <span class="f-help">A whole number, e.g. from your door counter or the number of sales transactions.</span>
+            <input type="text" id="in-count" inputmode="numeric" autocomplete="off" placeholder="e.g. 3040" class="big-input">
+            <small class="err" id="err-count"></small>
+          </label>
+
+          <fieldset class="optional">
+            <legend>Optional</legend>
+            <label class="field">
+              <span class="f-label">Label</span>
+              <span class="f-help">A short name, e.g. "Week 9". Up to 40 characters.</span>
+              <input type="text" id="in-label" maxlength="40" placeholder="e.g. Week 9">
+              <small class="err" id="err-label"></small>
+            </label>
+            <label class="field">
+              <span class="f-label">Note</span>
+              <span class="f-help">Anything unusual that week, e.g. "Holiday sale" or "Snowstorm Tuesday".</span>
+              <input type="text" id="in-note" maxlength="200" placeholder="e.g. Holiday sale">
+              <small class="err" id="err-note"></small>
+            </label>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="btn-save">Save week</button>
+            <button type="button" class="btn" id="btn-cancel-edit" hidden>Cancel edit</button>
+          </div>
+          <p class="form-status" id="form-status" role="status"></p>
+        </form>
+
+        <aside class="record-side">
+          <div class="panel result-panel" id="save-result" hidden></div>
+          <div class="panel">
+            <h2>Recently recorded</h2>
+            <ul class="recent" id="recent-list"></ul>
+            <p class="muted" id="recent-empty">Nothing recorded yet.</p>
+            <a class="tile-link" href="#/history">View full history →</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ HISTORY ============ -->
+    <section class="page" id="page-history" data-page="history" aria-labelledby="h-history" hidden>
+      <div class="title-row">
+        <div>
+          <h1 class="page-title" id="h-history">History</h1>
+          <p class="page-sub">Every week you've recorded, with the forecast for that week and whether you were over- or understaffed.</p>
+        </div>
+        <button type="button" id="btn-export" class="btn">Export CSV</button>
+      </div>
+
+      <div class="panel">
+        <div class="table-tools">
+          <label class="switch">
+            <input type="checkbox" id="toggle-detail">
+            <span>Show calculation columns</span>
+          </label>
+          <span class="legend"><i class="dot dot-under"></i>Understaffed <i class="dot dot-over"></i>Overstaffed <i class="dot dot-out"></i>Warning week</span>
+        </div>
+        <div class="table-scroll history-scroll">
+          <table id="history-table" class="simple">
+            <thead><tr>
+              <th class="num">Period</th><th>Week of</th><th>Label</th><th class="num">Customers</th><th class="num">Forecast</th>
+              <th class="num">Error</th><th class="num calc">|Error|</th><th class="num calc">RSFE</th><th class="num calc">MAD</th><th class="num calc">TS</th>
+              <th class="num calc">Hours scheduled</th><th class="num calc">Hours needed</th><th class="num">Staffing gap</th><th><span class="sr-only">Actions</span></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="empty" id="history-empty">No weeks recorded yet. <a href="#/record">Record a week</a> or load the example data in <a href="#/settings">Settings</a>.</p>
+      </div>
+      <p class="muted small">Error = actual customers − forecast. A positive error means more customers came than forecast. The first few weeks show "—" because the method needs earlier weeks before it can forecast.</p>
+    </section>
+
+    <!-- ============ ACCURACY ============ -->
+    <section class="page" id="page-accuracy" data-page="accuracy" aria-labelledby="h-accuracy" hidden>
+      <h1 class="page-title" id="h-accuracy">Forecast accuracy</h1>
+      <p class="page-sub">How close the forecasts have been to what actually happened, using <strong id="acc-method">—</strong>.</p>
+
+      <div id="banner" class="banner" role="alert" hidden></div>
+
+      <section class="cards" aria-label="Accuracy measures">
+        <article class="card">
+          <h3>Average miss (MAD)</h3>
+          <p class="mid" id="card-mad">—</p>
+          <p class="sub">On average, the forecast was off by this many customers a week.</p>
+        </article>
+        <article class="card">
+          <h3>Average miss as % (MAPE)</h3>
+          <p class="mid" id="card-mape">—</p>
+          <p class="sub">The same miss as a percentage of actual customers. Under 10% is generally good.</p>
+        </article>
+        <article class="card" id="card-ts-wrap">
+          <h3>Tracking Signal</h3>
+          <p class="mid" id="card-ts">—</p>
+          <p class="sub" id="card-ts-sub">Checks whether forecasts keep missing in the same direction.</p>
+        </article>
+      </section>
+
+      <section class="charts">
+        <div class="panel chart-panel">
+          <h2>Customers: actual vs forecast</h2>
+          <p class="chart-help">Solid line = what happened. Dashed line = what was forecast. The diamond is next week's forecast.</p>
+          <div class="chart-box"><canvas id="chart-traffic" aria-label="Actual and forecast customers by period"></canvas>
+            <p class="placeholder" id="ph-traffic" hidden></p></div>
+        </div>
+        <div class="panel chart-panel">
+          <h2>Forecast error and Tracking Signal</h2>
+          <p class="chart-help">Bars = how far off each week was (above zero = more customers than forecast). Line = Tracking Signal; it should stay between the dashed limits.</p>
+          <div class="chart-box"><canvas id="chart-ts" aria-label="Forecast error and tracking signal by period"></canvas>
+            <p class="placeholder" id="ph-ts" hidden></p></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ METHODS ============ -->
+    <section class="page" id="page-methods" data-page="methods" aria-labelledby="h-methods" hidden>
+      <h1 class="page-title" id="h-methods">Forecasting method</h1>
+      <p class="page-sub">Choose how Schedulr predicts next week. You can switch at any time; everything recalculates instantly.</p>
+
+      <div class="method-grid" role="radiogroup" aria-label="Forecasting method">
+        <div class="method-card" data-method="naive">
+          <label class="mc-select">
+          <input type="radio" name="method" value="naive">
+          <span class="mc-head"><span class="mc-title">Naive</span><span class="mc-tag">Simplest</span></span>
+          <span class="mc-desc">Next week will be the same as last week.</span>
+          <span class="mc-best">Good as a baseline to compare the other methods against.</span>
+          </label>
+          <div class="mc-params" data-params="naive"></div>
+        </div>
+        <div class="method-card" data-method="ma">
+          <label class="mc-select">
+          <input type="radio" name="method" value="ma">
+          <span class="mc-head"><span class="mc-title">Moving Average</span><span class="mc-tag">Default</span></span>
+          <span class="mc-desc">Next week is the average of the last few weeks.</span>
+          <span class="mc-best">Good when traffic is steady with random ups and downs.</span>
+          </label>
+          <div class="mc-params" data-params="ma"></div>
+        </div>
+        <div class="method-card" data-method="wma">
+          <label class="mc-select">
+          <input type="radio" name="method" value="wma">
+          <span class="mc-head"><span class="mc-title">Weighted Moving Average</span></span>
+          <span class="mc-desc">Like the Moving Average, but recent weeks count more.</span>
+          <span class="mc-best">Good when the latest weeks are a better guide than older ones.</span>
+          </label>
+          <div class="mc-params" data-params="wma"></div>
+        </div>
+        <div class="method-card" data-method="es">
+          <label class="mc-select">
+          <input type="radio" name="method" value="es">
+          <span class="mc-head"><span class="mc-title">Exponential Smoothing</span></span>
+          <span class="mc-desc">Adjusts last week's forecast by part of last week's error.</span>
+          <span class="mc-best">Good when you want one setting (α) to control how quickly it reacts.</span>
+          </label>
+          <div class="mc-params" data-params="es"></div>
+        </div>
+      </div>
+      <p class="err" id="err-params" role="alert"></p>
+
+      <section class="panel comparison" id="comparison">
+        <h2>Which method is most accurate for your store?</h2>
+        <p class="recommend" id="recommend">Record some weeks to compare methods.</p>
+        <div class="table-scroll">
+          <table id="compare-table">
+            <thead><tr><th>Method</th><th>Settings</th><th class="num">MAD</th><th class="num">MSE</th><th class="num">MAPE</th><th class="num">Tracking Signal</th><th class="num">Next-week forecast</th><th class="num">Staff hours</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="muted small">Each method uses its current settings. Green = best in that column (lowest error, or Tracking Signal closest to zero). Red = Tracking Signal outside the warning limit.</p>
+      </section>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="page" id="page-settings" data-page="settings" aria-labelledby="h-settings" hidden>
+      <h1 class="page-title" id="h-settings">Settings</h1>
+      <p class="page-sub">The assumptions Schedulr uses to turn a customer forecast into a staffing plan.</p>
+
+      <div class="panel settings-list">
+        <h2>Staffing assumptions</h2>
+        <div class="setting">
+          <div class="s-text"><label for="in-cph">Customers per staff-hour</label>
+            <p>How many customers one employee can serve in an hour. Lower it if service takes longer.</p></div>
+          <div class="s-input"><span class="unit pre"></span><input type="number" id="in-cph" min="1" max="50" step="any"><span class="unit">customers</span></div>
+          <small class="err" id="err-cph"></small>
+        </div>
+        <div class="setting">
+          <div class="s-text"><label for="in-shift">Shift length</label>
+            <p>Length of one shift. Used to convert staff hours into shifts.</p></div>
+          <div class="s-input"><span class="unit pre"></span><input type="number" id="in-shift" min="2" max="12" step="any"><span class="unit">hours</span></div>
+          <small class="err" id="err-shift"></small>
+        </div>
+        <div class="setting">
+          <div class="s-text"><label for="in-wage">Hourly wage</label>
+            <p>Average pay per staff-hour. Used for labour cost.</p></div>
+          <div class="s-input"><span class="unit pre">$</span><input type="number" id="in-wage" min="10" max="100" step="0.01"><span class="unit">per hour</span></div>
+          <small class="err" id="err-wage"></small>
+        </div>
+        <h2 class="mt">Warnings</h2>
+        <div class="setting">
+          <div class="s-text"><label for="in-limit">Tracking Signal warning limit</label>
+            <p>Schedulr warns you when the Tracking Signal goes above + or below − this number. MGTS352 uses 4.</p></div>
+          <div class="s-input"><span class="unit pre">±</span><input type="number" id="in-limit" min="1" max="10" step="any"></div>
+          <small class="err" id="err-limit"></small>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Your data</h2>
+        <div class="data-actions">
+          <div class="data-action">
+            <div><strong>Load example data</strong><p class="muted">Eight weeks of sample data, to see how Schedulr works. Replaces your history.</p></div>
+            <button type="button" id="btn-example" class="btn">Load example</button>
+          </div>
+          <div class="data-action">
+            <div><strong>Export to CSV</strong><p class="muted">Download your history as a spreadsheet file to keep as a backup.</p></div>
+            <button type="button" id="btn-export-2" class="btn">Export CSV</button>
+          </div>
+          <div class="data-action">
+            <div><strong>Reset history</strong><p class="muted">Delete every recorded week. Your settings stay. This can't be undone.</p></div>
+            <button type="button" id="btn-reset" class="btn btn-danger-outline">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="storage-note" id="storage-note">Your history is saved in this browser only. Clearing your browser data erases it, so use <strong>Export CSV</strong> to keep a backup.</p>
+  </main>
+
+  <dialog id="confirm-dialog">
+    <form method="dialog">
+      <p id="confirm-text"></p>
+      <div class="form-actions end">
+        <button value="cancel" class="btn">Cancel</button>
+        <button value="ok" class="btn btn-danger" id="confirm-ok">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="forecast.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
